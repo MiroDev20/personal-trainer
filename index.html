@@ -26,13 +26,6 @@
 <a class="button main-link" href="#asesoria">Request a consultation</a>
 <h2 class="link-heading">Socials and contact</h2>
 <ul id="social-list"></ul>
-<h2 class="link-heading">Explore CT Fitness</h2>
-<ul class="quick-links">
-<li><a href="#planes">View training plans</a></li>
-<li><a href="#recursos">Download free resources</a></li>
-<li><a href="#timer">Use the interval timer</a></li>
-<li><a href="#colaboraciones">Propose a collaboration</a></li>
-</ul>
 </nav>
 <dialog id="channel-dialog" aria-labelledby="channel-title">
 <h2 id="channel-title"></h2><p id="channel-description"></p>
@@ -46,14 +39,48 @@
 <img class="method-image" src="design/notas-despues-del-entrenamiento-2.png" alt="Camila reviews her notes after training" loading="lazy">
 </section>
 <section id="recursos" class="section"><h2>Free resources</h2><div class="grid" id="resource-list"></div></section>
-<section id="timer" class="section timer"><div><p class="eyebrow">Training tool</p><h2>Interval timer</h2><p>Set your activity and rest times, then choose how many rounds you want to complete.</p><form id="timer-form"><div class="settings"><label>Activity (s)<input name="work" type="number" min="5" max="300" value="30" required></label><label>Rest (s)<input name="rest" type="number" min="5" max="300" value="15" required></label><label>Rounds<input name="rounds" type="number" min="1" max="20" value="4" required></label></div><div class="controls"><button id="start">Start</button><button type="button" class="quiet" id="reset">Reset</button></div></form></div>
-<div class="clock"><p id="phase" role="status">Ready · Round 1 of 4</p><div id="time" role="timer" aria-label="Time remaining">00:30</div></div></section>
+<section id="timer" class="section timer" aria-labelledby="timer-heading">
+    <h2 id="timer-heading">Interval timer</h2>
+    <p class="timer__description">Set your activity and rest times, then choose how many rounds you want to complete.</p>
+
+    <div class="timer__clock">
+        <p id="phase" class="timer__status" role="status">
+            <span id="phase-label" class="timer__phase">Ready</span>
+            <span id="phase-round">Round 1 of 4</span>
+        </p>
+        <div id="time" class="timer__time" role="timer" aria-label="Time remaining">00:30</div>
+    </div>
+
+    <form id="timer-form" class="timer__form">
+        <div class="timer__settings">
+            <label>Activity (s)<input name="work" type="number" min="5" max="300" value="30" required></label>
+            <label>Rest (s)<input name="rest" type="number" min="5" max="300" value="15" required></label>
+            <label>Rounds<input name="rounds" type="number" min="1" max="20" value="4" required></label>
+        </div>
+        <div class="timer__controls">
+            <button id="start" class="timer__start" type="submit" data-state="start">
+                <svg class="timer__play-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z"></path></svg>
+                <svg class="timer__pause-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"></path></svg>
+                <span>Start</span>
+            </button>
+            <button type="button" class="quiet timer__reset" id="reset">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 7v5h-5M20 12a8 8 0 1 1-2.4-5.7L20 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span>Reset</span>
+            </button>
+            <button type="button" class="timer__sound" id="timer-sound" aria-pressed="true">Sound on</button>
+        </div>
+        <p class="timer__sound-error" id="timer-sound-error" role="status"></p>
+    </form>
+    <audio id="timer-tick" src="assets/timer-tick.mp3" preload="none" loop></audio>
+    <audio id="timer-bell" src="assets/timer-bell.mp3" preload="none"></audio>
+</section>
 <div class="contact section">
-<section id="asesoria"><h2>Request a consultation</h2><form class="contact-form"><p>Complete the fields to validate your request. Details are not sent or stored.</p><label>Name<input name="nombre" required maxlength="100"></label><label>Email<input name="email" type="email" required maxlength="150"></label><label>Training option<select name="modalidad" required><option value="">Select an option</option></select></label><label>Message<textarea name="mensaje" required maxlength="1000"></textarea></label><button>Validate request</button><p class="result" role="status"></p></form></section>
-<section id="colaboraciones"><h2>Collaborations</h2><form class="contact-form"><p>Complete the fields to validate your proposal. Details are not sent or stored.</p><label>Name<input name="nombre" required maxlength="100"></label><label>Email<input name="email" type="email" required maxlength="150"></label><label>Subject<input name="asunto" required maxlength="150"></label><label>Message<textarea name="mensaje" required maxlength="1000"></textarea></label><button>Validate proposal</button><p class="result" role="status"></p></form></section>
+<section id="asesoria"><h2>Request a consultation</h2><form id="consultation-form" class="contact-form" action="https://formsubmit.co/mirodev20@gmail.com" method="post" aria-describedby="consultation-notice"><p id="consultation-notice">This is a fictional demo. FormSubmit sends messages to the site creator and retains them for 30 days. Please do not share sensitive information.</p><input type="hidden" name="_subject" value="[CT Fitness] Consultation request"><label>Name<input name="nombre" required maxlength="100"></label><label>Email<input name="email" type="email" required maxlength="150"></label><label>Training option<select name="modalidad" required><option value="">Select an option</option></select></label><label>Message<textarea name="mensaje" required maxlength="1000"></textarea></label><button type="submit">Send request</button><p class="result" role="status"></p></form></section>
+<section id="colaboraciones"><h2>Collaborations</h2><form id="collaboration-form" class="contact-form" action="https://formsubmit.co/mirodev20@gmail.com" method="post" aria-describedby="collaboration-notice"><p id="collaboration-notice">This is a fictional demo. FormSubmit sends messages to the site creator and retains them for 30 days. Please do not share sensitive information.</p><input type="hidden" name="_subject" value="[CT Fitness] Collaboration proposal"><label>Name<input name="nombre" required maxlength="100"></label><label>Email<input name="email" type="email" required maxlength="150"></label><label>Subject<input name="asunto" required maxlength="150"></label><label>Message<textarea name="mensaje" required maxlength="1000"></textarea></label><button type="submit">Send proposal</button><p class="result" role="status"></p></form></section>
 </div>
 </div>
 </main>
 <footer class="wrap section"><p class="brand">CT<span> FITNESS</span></p><p>Camila Torres and CT Fitness are fictional.</p></footer>
+<script src="thank-you-redirect.js" defer></script>
 </body>
 </html>

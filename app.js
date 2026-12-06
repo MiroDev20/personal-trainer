@@ -62,24 +62,59 @@ for (const link of content.links) {
   addText(control, 'span', link.label);
 }
 byId('channel-contact').addEventListener('click', () => channelDialog.close());
-for (const form of document.querySelectorAll('.contact-form')) {
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    form.reset();
-    form.querySelector('.result').textContent = 'Details validated. No message was sent.';
-  });
-}
 const timerForm = byId('timer-form');
 const start = byId('start');
 const fields = [...timerForm.querySelectorAll('input')];
+const tickAudio = byId('timer-tick');
+const bellAudio = byId('timer-bell');
+const soundButton = byId('timer-sound');
+const soundError = byId('timer-sound-error');
+const soundRequests = new WeakMap();
 let phases = [];
 let index = 0;
 let remaining = 30000;
 let deadline = null;
 let interval;
+let soundEnabled = true;
+function playSound(audio) {
+  if (!soundEnabled) return;
+  const request = (soundRequests.get(audio) || 0) + 1;
+  soundRequests.set(audio, request);
+  audio.play().catch((error) => {
+    if (soundRequests.get(audio) !== request) return;
+    console.error('Unable to play the timer sound.', error);
+    soundError.textContent = 'Sound could not play. Check your browser and device settings.';
+  });
+}
+function stopSounds() {
+  for (const audio of [tickAudio, bellAudio]) {
+    soundRequests.set(audio, (soundRequests.get(audio) || 0) + 1);
+  }
+  tickAudio.pause();
+  bellAudio.pause();
+  tickAudio.currentTime = 0;
+  bellAudio.currentTime = 0;
+}
+function playBell() {
+  if (!soundEnabled) return;
+  bellAudio.currentTime = 0;
+  playSound(bellAudio);
+}
+soundButton.addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  soundButton.setAttribute('aria-pressed', String(soundEnabled));
+  soundButton.textContent = soundEnabled ? 'Sound on' : 'Sound off';
+  soundError.textContent = '';
+  if (!soundEnabled) {
+    stopSounds();
+  } else if (deadline !== null) {
+    playSound(tickAudio);
+  }
+});
 function render(status, round, rounds) {
-  const phase = status + ' · Round ' + round + ' of ' + rounds;
-  if (byId('phase').textContent !== phase) byId('phase').textContent = phase;
+  const roundText = 'Round ' + round + ' of ' + rounds;
+  if (byId('phase-label').textContent !== status) byId('phase-label').textContent = status;
+  if (byId('phase-round').textContent !== roundText) byId('phase-round').textContent = roundText;
   const seconds = Math.ceil(remaining / 1000);
   const time = [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
   if (byId('time').textContent !== time) byId('time').textContent = time;
@@ -87,10 +122,13 @@ function render(status, round, rounds) {
 function unlock() {
   clearInterval(interval);
   deadline = null;
+  stopSounds();
   fields.forEach(field => { field.disabled = false; });
-  start.textContent = 'Start';
+  start.querySelector('span').textContent = 'Start';
+  start.dataset.state = 'start';
 }
 function tick(now = performance.now()) {
+  const previousIndex = index;
   while (now >= deadline && index + 1 < phases.length) {
     index += 1;
     deadline += phases[index].length;
@@ -104,6 +142,7 @@ function tick(now = performance.now()) {
     render('Complete', rounds, rounds);
     return;
   }
+  if (index !== previousIndex) playBell();
   render(phase.label, phase.round, rounds);
 }
 timerForm.addEventListener('submit', (event) => {
@@ -114,11 +153,14 @@ timerForm.addEventListener('submit', (event) => {
     if (deadline === null) return;
     clearInterval(interval);
     deadline = null;
-    start.textContent = 'Resume';
+    stopSounds();
+    start.querySelector('span').textContent = 'Resume';
+    start.dataset.state = 'start';
     render('Paused · ' + phases[index].label, phases[index].round, phases.at(-1).round);
     return;
   }
-  if (!phases.length) {
+  const starting = !phases.length;
+  if (starting) {
     const [work, rest, rounds] = fields.map(field => field.valueAsNumber);
     if (!timerForm.reportValidity()) return;
     for (let round = 1; round <= rounds; round += 1) {
@@ -130,7 +172,11 @@ timerForm.addEventListener('submit', (event) => {
     fields.forEach(field => { field.disabled = true; });
   }
   deadline = now + remaining;
-  start.textContent = 'Pause';
+  soundError.textContent = '';
+  if (starting) playBell();
+  playSound(tickAudio);
+  start.querySelector('span').textContent = 'Pause';
+  start.dataset.state = 'pause';
   interval = setInterval(() => tick(), 100);
   tick(now);
 });
